@@ -1,4 +1,4 @@
-package com.example.playlist_maker_android_stolbunovilya
+package com.example.playlist_maker_android_stolbunovilya.ui.setting
 
 import android.content.Intent
 import android.net.Uri
@@ -19,6 +19,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.playlist_maker_android_stolbunovilya.R
 
 @Composable
 fun SettingsScreen(onBackClick: () -> Unit) {
@@ -29,7 +30,7 @@ fun SettingsScreen(onBackClick: () -> Unit) {
     val emailSubject = stringResource(id = R.string.email_subject)
     val emailBody = stringResource(id = R.string.email_body)
     val offerUrl = stringResource(id = R.string.practicum_offer_url)
-    val shareText = stringResource(id = R.string.share_app) + "\n" + offerUrl // Можно добавить ссылку на приложение
+    val shareText = stringResource(id = R.string.share_app) + "\n" + offerUrl
 
     Column(
         modifier = Modifier
