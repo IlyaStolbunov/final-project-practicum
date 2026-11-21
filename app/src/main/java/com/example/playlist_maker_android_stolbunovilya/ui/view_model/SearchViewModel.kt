@@ -15,7 +15,6 @@ sealed class SearchState {
     object Searching: SearchState()
     data class Success(val foundList: List<Track>): SearchState()
 
-    // ТЕПЕРЬ ТУТ ИДЕНТИФИКАТОР РЕСУРСА + ОПЦИОНАЛЬНОЕ СООБЩЕНИЕ ОБ ОШИБКЕ
     data class Fail(
         @StringRes val errorResId: Int,
         val errorMessage: String? = null

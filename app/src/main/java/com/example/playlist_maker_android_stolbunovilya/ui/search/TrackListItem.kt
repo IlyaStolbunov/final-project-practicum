@@ -37,9 +37,8 @@ fun TrackListItem(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Start
     ) {
-        // Иконка трека (заглушка)
         Icon(
-            painter = painterResource(id = android.R.drawable.ic_menu_gallery),
+            painter = painterResource(id = R.drawable.ic_music),
             contentDescription = "Track icon",
             modifier = Modifier.size(100.dp),
             tint = Color.LightGray
