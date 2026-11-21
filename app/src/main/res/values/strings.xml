@@ -1,18 +1,25 @@
 <resources>
-<string name="app_name">playlist-maker-android-StolbunovIlya</string>
+    <!-- Общее -->
+    <string name="app_name">Playlist Maker</string>
+    <string name="back">Назад</string>
+    <string name="search">Поиск</string>
+    <string name="clear_search">Очистить</string>
 
-<!-- Экран поиска -->
-<string name="search">Поиск</string>
+    <!-- Экран поиска -->
+    <string name="nothing_found">Ничего не нашлось</string>
+    <string name="search_error">Ошибка при поиске: %1$s</string>
+    <string name="check_connection">Проверьте подключение к интернету</string>
+    <string name="arrow_forward">Перейти</string>
 
-<!-- Экран настроек -->
-<string name="settings">Настройки</string>
-<string name="share_app">Поделиться приложением</string>
-<string name="write_to_support">Написать разработчикам</string>
-<string name="user_agreement">Пользовательское соглашение</string>
+    <!-- Экран настроек -->
+    <string name="settings">Настройки</string>
+    <string name="share_app">Поделиться приложением</string>
+    <string name="write_to_support">Написать разработчикам</string>
+    <string name="user_agreement">Пользовательское соглашение</string>
 
-<!-- Данные для настроек -->
-<string name="email_address">stolb216@yandex.ru</string>
-<string name="email_subject">Сообщение разработчикам и разработчицам приложения Playlist Maker</string>
-<string name="email_body">Спасибо разработчикам и разработчицам за крутое приложение!</string>
-<string name="practicum_offer_url">https://yandex.ru/legal/practicum_offer/ru/</string>
+    <!-- Данные для настроек -->
+    <string name="email_address">stolb216@yandex.ru</string>
+    <string name="email_subject">Сообщение разработчикам и разработчицам приложения Playlist Maker</string>
+    <string name="email_body">Спасибо разработчикам и разработчицам за крутое приложение!</string>
+    <string name="practicum_offer_url">https://yandex.ru/legal/practicum_offer/ru/</string>
 </resources>
