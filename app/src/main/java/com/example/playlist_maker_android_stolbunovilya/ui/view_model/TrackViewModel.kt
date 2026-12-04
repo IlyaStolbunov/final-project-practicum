@@ -1,15 +1,41 @@
 package com.example.playlist_maker_android_stolbunovilya.ui.view_model
 
-import android.util.Log
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
-import com.example.playlist_maker_android_stolbunovilya.domain.api.TrackSearchInteractor
+import androidx.lifecycle.viewModelScope
+import com.example.playlist_maker_android_stolbunovilya.domain.api.PlaylistsRepository
+import com.example.playlist_maker_android_stolbunovilya.domain.api.TrackRepository
+import com.example.playlist_maker_android_stolbunovilya.domain.model.Playlist
+import com.example.playlist_maker_android_stolbunovilya.domain.model.Track
+import com.google.gson.Gson
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.launch
+import androidx.compose.runtime.getValue
 
 class TrackViewModel(
-    private val trackId: String,
-    private val tracksInteractor: TrackSearchInteractor,
+    trackJson: String,
+    private val tracksRepository: TrackRepository,
+    playlistsRepository: PlaylistsRepository
 ) : ViewModel() {
 
-    init {
-        Log.d("TEST", "init!: $trackId")
+    var track by mutableStateOf(Gson().fromJson(trackJson, Track::class.java))
+        private set
+
+    val playlists: Flow<List<Playlist>> = playlistsRepository.getAllPlaylists()
+
+    fun toggleFavorite() {
+        viewModelScope.launch {
+            val newStatus = !track.favorite
+            val updatedTrack = track.copy(favorite = newStatus)
+            tracksRepository.updateTrackFavoriteStatus(updatedTrack, newStatus)
+            track = updatedTrack
+        }
+    }
+
+    fun addToPlaylist(playlistId: Long) {
+        viewModelScope.launch {
+            tracksRepository.addTrackToPlaylist(track.id, playlistId)
+        }
     }
 }

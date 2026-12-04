@@ -7,12 +7,16 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import com.google.gson.Gson
-import com.example.playlist_maker_android_stolbunovilya.domain.model.Track
+import com.example.playlist_maker_android_stolbunovilya.ui.favorites.FavoritesScreen
 import com.example.playlist_maker_android_stolbunovilya.ui.main.MainScreen
 import com.example.playlist_maker_android_stolbunovilya.ui.search.DetailsScreen
 import com.example.playlist_maker_android_stolbunovilya.ui.search.SearchScreen
 import com.example.playlist_maker_android_stolbunovilya.ui.setting.SettingsScreen
+import com.example.playlist_maker_android_stolbunovilya.ui.view_model.PlaylistsViewModel
 import com.example.playlist_maker_android_stolbunovilya.ui.view_model.SearchViewModel
+import com.example.playlist_maker_android_stolbunovilya.ui.view_model.TrackViewModel
+import org.koin.androidx.compose.koinViewModel
+import org.koin.core.parameter.parametersOf
 
 @Composable
 fun PlaylistHost(
@@ -29,9 +33,10 @@ fun PlaylistHost(
     ) {
         composable(route = "main") {
             MainScreen(
-                // Исправлено под старые названия параметров в MainScreen
                 onSearchClick = { navController.navigate("search") },
-                onSettingsClick = { navController.navigate("setting") }
+                onSettingsClick = { navController.navigate("setting") },
+                onPlaylistsClick = { navController.navigate("playlists") },
+                onFavoritesClick = { navController.navigate("favorites") }
             )
         }
 
@@ -39,8 +44,6 @@ fun PlaylistHost(
             SearchScreen(
                 searchViewModel = searchViewModel,
                 navigateToDetailScreen = { track ->
-                    // ВАЖНО: Обязательно экранируем JSON, иначе приложение упадет
-                    // из-за спецсимволов (кавычек, скобок) в строке навигации
                     val trackJson = Uri.encode(gson.toJson(track))
                     navController.navigate("details/$trackJson")
                 },
@@ -48,19 +51,36 @@ fun PlaylistHost(
             )
         }
 
+        composable(route = "playlists") {
+            val playlistsViewModel: PlaylistsViewModel = koinViewModel()
+            PlaylistsScreen(
+                viewModel = playlistsViewModel,
+                onAddClick = { navController.navigate("new_playlist") },
+                onPlaylistClick = { /* Позже */ },
+                navigateBack = { navController.popBackStack() }
+            )
+        }
+
+        composable(route = "new_playlist") {
+            val playlistsViewModel: PlaylistsViewModel = koinViewModel()
+            NewPlaylistScreen(
+                onSave = { name, desc -> playlistsViewModel.createNewPlaylist(name, desc) },
+                navigateBack = { navController.popBackStack() }
+            )
+        }
+
         composable(route = "details/{trackJson}") { backStackEntry ->
-            val trackJson = backStackEntry.arguments?.getString("trackJson")
-            if (trackJson != null) {
-                val track = gson.fromJson(trackJson, Track::class.java)
-                DetailsScreen(track = track)
-            }
+            val trackJson = backStackEntry.arguments?.getString("trackJson") ?: ""
+            val trackViewModel: TrackViewModel = koinViewModel { parametersOf(trackJson) }
+            DetailsScreen(viewModel = trackViewModel, navigateBack = { navController.popBackStack() })
+        }
+
+        composable(route = "favorites") {
+            FavoritesScreen(navigateBack = { navController.popBackStack() })
         }
 
         composable(route = "setting") {
-            SettingsScreen(
-                // Исправлено под старые названия параметров в SettingsScreen
-                onBackClick = { navController.popBackStack() }
-            )
+            SettingsScreen(onBackClick = { navController.popBackStack() })
         }
     }
 }

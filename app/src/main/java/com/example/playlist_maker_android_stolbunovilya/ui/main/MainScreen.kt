@@ -23,7 +23,9 @@ import androidx.compose.ui.unit.sp
 @Composable
 fun MainScreen(
     onSearchClick: () -> Unit,
-    onSettingsClick: () -> Unit
+    onSettingsClick: () -> Unit,
+    onPlaylistsClick: () -> Unit,
+    onFavoritesClick: () -> Unit
 ) {
     Column(
         modifier = Modifier
@@ -51,8 +53,8 @@ fun MainScreen(
                     .padding(top = 8.dp)
             ) {
                 MenuItem(icon = Icons.Default.Search, title = "Поиск", onClick = onSearchClick)
-                MenuItem(icon = Icons.AutoMirrored.Filled.QueueMusic, title = "Плейлисты", onClick = { /* Пусто */ })
-                MenuItem(icon = Icons.Default.FavoriteBorder, title = "Избранное", onClick = { /* Пусто */ })
+                MenuItem(icon = Icons.AutoMirrored.Filled.QueueMusic, title = "Плейлисты", onClick = onPlaylistsClick)
+                MenuItem(icon = Icons.Default.FavoriteBorder, title = "Избранное", onClick = onFavoritesClick)
                 MenuItem(icon = Icons.Default.Settings, title = "Настройки", onClick = onSettingsClick)
             }
         }

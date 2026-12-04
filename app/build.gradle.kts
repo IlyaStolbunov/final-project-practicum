@@ -7,7 +7,7 @@ android {
     namespace = "com.example.playlist_maker_android_stolbunovilya"
     compileSdk {
         version = release(37) {
-            minorApiLevel = 1 // Указываем минорную версию API 37.1
+            minorApiLevel = 1
         }
     }
 

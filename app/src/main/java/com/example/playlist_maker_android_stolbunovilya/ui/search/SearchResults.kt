@@ -5,11 +5,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import com.example.playlist_maker_android_stolbunovilya.domain.model.Track
 import com.example.playlist_maker_android_stolbunovilya.ui.view_model.SearchState
@@ -38,7 +36,11 @@ fun SearchResults(
         is SearchState.Success -> {
             val tracks = screenState.foundList
             if (tracks.isEmpty()) {
-                InformerState(stringResource(R.string.nothing_found))
+                InformerState(
+                    titleText = stringResource(R.string.nothing_found),
+                    subtitleText = null,
+                    imageResId = R.drawable.ic_search_nothing_found
+                )
             } else {
                 LazyColumn(modifier = modifier, verticalArrangement = Arrangement.spacedBy(16.dp)) {
                     items(tracks.size) { index ->
@@ -46,17 +48,13 @@ fun SearchResults(
                             track = tracks[index],
                             onClick = { onTrackClick(tracks[index]) }
                         )
-                        HorizontalDivider(
-                            thickness = 1.dp,
-                            color = Color(0xFFE6E8EB) // Светло-серый цвет из макета
-                        )
                     }
                 }
             }
         }
 
         is SearchState.Fail -> {
-            val errorTitle = if (screenState.errorMessage != null) {
+            val errorTitle = if (!screenState.errorMessage.isNullOrBlank()) {
                 stringResource(id = screenState.errorResId, screenState.errorMessage)
             } else {
                 stringResource(id = screenState.errorResId)
@@ -64,7 +62,8 @@ fun SearchResults(
 
             InformerState(
                 titleText = errorTitle,
-                subtitleText = stringResource(R.string.check_connection)
+                subtitleText = stringResource(R.string.check_connection),
+                imageResId = R.drawable.ic_search_no_internet
             )
         }
     }

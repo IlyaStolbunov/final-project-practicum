@@ -22,4 +22,13 @@
     <string name="email_subject">Сообщение разработчикам и разработчицам приложения Playlist Maker</string>
     <string name="email_body">Спасибо разработчикам и разработчицам за крутое приложение!</string>
     <string name="practicum_offer_url">https://yandex.ru/legal/practicum_offer/ru/</string>
+
+    <string name="playlists">Плейлисты</string>
+    <string name="favorites">Избранное</string>
+    <string name="create_playlist">Создать плейлист</string>
+    <string name="playlist_name">Название</string>
+    <string name="playlist_description">Описание</string>
+    <string name="save">Сохранить</string>
+    <string name="add_to_favorites">В избранное</string>
+    <string name="add_to_playlist">В плейлист</string>
 </resources>

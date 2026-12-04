@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.navigation.compose.rememberNavController
 import com.example.playlist_maker_android_stolbunovilya.ui.playlist.PlaylistHost
 import com.example.playlist_maker_android_stolbunovilya.ui.theme.PlaylistmakerandroidStolbunovIlyaTheme
@@ -24,7 +25,8 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             PlaylistmakerandroidStolbunovIlyaTheme {
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
+                Scaffold(modifier = Modifier.fillMaxSize(),
+                    containerColor = Color.White) { innerPadding ->
                     PlaylistHost(
                         modifier = Modifier.padding(innerPadding),
                         navController = rememberNavController(),

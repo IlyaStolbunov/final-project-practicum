@@ -40,7 +40,7 @@ fun TrackListItem(
         Icon(
             painter = painterResource(id = R.drawable.ic_music),
             contentDescription = "Track icon",
-            modifier = Modifier.size(100.dp),
+            modifier = Modifier.size(50.dp),
             tint = Color.LightGray
         )
         Spacer(modifier = Modifier.width(8.dp))

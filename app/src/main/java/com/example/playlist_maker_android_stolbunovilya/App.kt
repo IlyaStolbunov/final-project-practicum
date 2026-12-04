@@ -2,6 +2,7 @@ package com.example.playlist_maker_android_stolbunovilya
 
 import android.app.Application
 import com.example.playlist_maker_android_stolbunovilya.data.di.repositoryModule
+import com.example.playlist_maker_android_stolbunovilya.ui.view_model.PlaylistsViewModel
 import com.example.playlist_maker_android_stolbunovilya.ui.view_model.SearchViewModel
 import com.example.playlist_maker_android_stolbunovilya.ui.view_model.TrackViewModel
 import org.koin.androidx.viewmodel.dsl.viewModel
@@ -15,15 +16,15 @@ class App : Application() {
         startKoin {
             val viewModelModule = module {
                 viewModel {
-                    SearchViewModel(get())
+                    SearchViewModel(get(), get())
                 }
-                // Регистрируем TrackViewModel. (trackId: String) — это указание для Koin,
-                // что при создании мы передадим сюда строку.
-                viewModel { (trackId: String) ->
-                    TrackViewModel(trackId, get())
+                viewModel { (trackJson: String) ->
+                    TrackViewModel(trackJson, get(), get())
+                }
+                viewModel {
+                    PlaylistsViewModel(get(), get())
                 }
             }
-
             modules(repositoryModule, viewModelModule)
         }
     }
