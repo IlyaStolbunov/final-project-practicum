@@ -1,56 +1,79 @@
 package com.example.playlist_maker_android_stolbunovilya.ui.search
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Row
-import androidx.compose.runtime.Composable
-import com.example.playlist_maker_android_stolbunovilya.domain.model.Track
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForwardIos
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import coil.compose.AsyncImage
 import com.example.playlist_maker_android_stolbunovilya.R
+import com.example.playlist_maker_android_stolbunovilya.domain.model.Track
 
 @Composable
 fun TrackListItem(
     track: Track,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
     Row(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .clickable(onClick = onClick),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Start
     ) {
-        Icon(
-            painter = painterResource(id = R.drawable.ic_music),
-            contentDescription = "Track icon",
-            modifier = Modifier.size(50.dp),
-            tint = Color.LightGray
-        )
+        Box(
+            modifier = Modifier
+                .size(45.dp)
+                .clip(RoundedCornerShape(8.dp))
+                .background(Color(0xFFF5F5F5)),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                painter = painterResource(id = R.drawable.ic_music),
+                contentDescription = null,
+                modifier = Modifier.size(24.dp),
+                tint = Color.LightGray
+            )
+            if (track.image.isNotBlank()) {
+                AsyncImage(
+                    model = track.image,
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxSize()
+                )
+            }
+        }
         Spacer(modifier = Modifier.width(8.dp))
         Column(
-            modifier = Modifier
-                .weight(1f),
+            modifier = Modifier.weight(1f),
             horizontalAlignment = Alignment.Start
         ) {
             Text(
-                track.trackName,
+                text = track.trackName,
                 fontSize = 16.sp,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
@@ -61,31 +84,34 @@ fun TrackListItem(
                     fontSize = 11.sp,
                     color = Color.Gray,
                     maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
+                    overflow = TextOverflow.Ellipsis
                 )
-                Text(
-                    text = "•",
-                    fontSize = 16.sp,
-                    color = Color.Gray,
-                    modifier = Modifier.padding(horizontal = 4.dp)
-                )
-                Text(
-                    track.trackTime,
-                    fontSize = 11.sp,
-                    color = Color.Gray,
-                    maxLines = 1,
-                )
+                if (track.trackTime.isNotBlank()) {
+                    if (track.artistName.isNotBlank()) {
+                        Text(
+                            text = "•",
+                            fontSize = 16.sp,
+                            color = Color.Gray,
+                            modifier = Modifier.padding(horizontal = 4.dp)
+                        )
+                    }
+                    Text(
+                        text = track.trackTime,
+                        fontSize = 11.sp,
+                        color = Color.Gray,
+                        maxLines = 1
+                    )
+                }
             }
         }
-        Spacer(
-            modifier = Modifier
-                .padding(4.dp)
-        )
+        Spacer(modifier = Modifier.padding(4.dp))
         Icon(
-            modifier = Modifier.size(24.dp).padding(4.dp),
+            modifier = Modifier
+                .size(24.dp)
+                .padding(4.dp),
             imageVector = Icons.AutoMirrored.Filled.ArrowForwardIos,
             contentDescription = stringResource(R.string.arrow_forward),
-            tint = Color.Gray,
+            tint = Color.Gray
         )
     }
 }

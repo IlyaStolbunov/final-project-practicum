@@ -22,14 +22,15 @@ import com.example.playlist_maker_android_stolbunovilya.ui.view_model.PlaylistsV
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PlaylistsScreen(
+    modifier: Modifier = Modifier,
     viewModel: PlaylistsViewModel,
     onAddClick: () -> Unit,
-    onPlaylistClick: (Long) -> Unit,
+    navigateToPlaylist: (Long) -> Unit,
     navigateBack: () -> Unit
 ) {
     val playlists by viewModel.playlists.collectAsState(initial = emptyList())
 
-    Box(modifier = Modifier.fillMaxSize().background(Color.White)) {
+    Box(modifier = modifier.fillMaxSize().background(Color.White)) {
         Column(modifier = Modifier.fillMaxSize()) {
             Row(
                 modifier = Modifier
@@ -47,7 +48,7 @@ fun PlaylistsScreen(
             LazyColumn(modifier = Modifier.fillMaxSize()) {
                 items(playlists) { playlist ->
                     PlaylistListItem(playlist = playlist) {
-                        onPlaylistClick(playlist.id)
+                        navigateToPlaylist(playlist.id)
                     }
                 }
             }

@@ -19,13 +19,12 @@ class DatabaseMock {
 
     fun getAllPlaylists(): Flow<List<Playlist>> = flow {
         delay(500)
-        val filteredPlaylists = mutableListOf<Playlist>()
-        playlists.forEach { playlist ->
-            val trackIds = playlistTrackRefs.filter { it.first == playlist.id }.map { it.second }
-            val playlistTracks = tracks.filter { it.id in trackIds }
-            filteredPlaylists.add(playlist.copy(tracks = playlistTracks))
-        }
-        emit(filteredPlaylists.toList())
+        emit(playlists.map { it.copy(tracks = tracksForPlaylist(it.id)) })
+    }
+
+    fun getPlaylist(playlistId: Long): Flow<Playlist?> = flow {
+        delay(500)
+        emit(playlists.find { it.id == playlistId }?.copy(tracks = tracksForPlaylist(playlistId)))
     }
 
     fun getFavoriteTracks(): Flow<List<Track>> = flow {
@@ -41,6 +40,10 @@ class DatabaseMock {
         if (!playlistTrackRefs.contains(playlistId to trackId)) playlistTrackRefs.add(playlistId to trackId)
     }
 
+    fun saveTrack(track: Track) {
+        if (tracks.none { it.id == track.id }) tracks.add(track)
+    }
+
     fun updateFavoriteStatus(trackId: Long, isFavorite: Boolean) {
         val index = tracks.indexOfFirst { it.id == trackId }
         if (index != -1) {
@@ -51,6 +54,11 @@ class DatabaseMock {
     suspend fun searchTracks(expression: String): List<Track> {
         delay(1000)
         return tracks.filter { it.trackName.contains(expression, true) || it.artistName.contains(expression, true) }
+    }
+
+    private fun tracksForPlaylist(playlistId: Long): List<Track> {
+        val trackIds = playlistTrackRefs.filter { it.first == playlistId }.map { it.second }
+        return tracks.filter { it.id in trackIds }
     }
 
     init {
@@ -68,6 +76,8 @@ class DatabaseMock {
             Playlist(playlistIdCounter.incrementAndGet(), "Best songs 2021", "My favorite tracks", null, emptyList()),
             Playlist(playlistIdCounter.incrementAndGet(), "Summer Party", "Beach vibes", null, emptyList())
         ))
+        val firstPlaylistId = playlists.first().id
+        tracks.take(4).forEach { playlistTrackRefs.add(firstPlaylistId to it.id) }
         historyList.addAll(listOf("Rammstein", "Queen", "Bruno Mars"))
     }
 }

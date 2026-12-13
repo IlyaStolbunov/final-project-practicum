@@ -35,7 +35,7 @@ class TrackViewModel(
 
     fun addToPlaylist(playlistId: Long) {
         viewModelScope.launch {
-            tracksRepository.addTrackToPlaylist(track.id, playlistId)
+            tracksRepository.addTrackToPlaylist(track, playlistId)
         }
     }
 }
