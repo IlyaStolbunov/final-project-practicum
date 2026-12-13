@@ -8,6 +8,8 @@
     <!-- Экран поиска -->
     <string name="nothing_found">Ничего не нашлось</string>
     <string name="search_error">Ошибка при поиске: %1$s</string>
+    <string name="server_error">На сервере произошла ошибка</string>
+    <string name="refresh">Обновить</string>
     <string name="check_connection">Проверьте подключение к интернету</string>
     <string name="arrow_forward">Перейти</string>
 

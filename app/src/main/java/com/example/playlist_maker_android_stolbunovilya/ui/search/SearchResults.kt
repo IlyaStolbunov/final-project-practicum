@@ -18,7 +18,8 @@ import com.example.playlist_maker_android_stolbunovilya.R
 fun SearchResults(
     screenState: SearchState,
     modifier: Modifier,
-    onTrackClick: (Track) -> Unit
+    onTrackClick: (Track) -> Unit,
+    onRetry: () -> Unit
 ) {
     when (screenState) {
         is SearchState.Initial -> {
@@ -54,16 +55,12 @@ fun SearchResults(
         }
 
         is SearchState.Fail -> {
-            val errorTitle = if (!screenState.errorMessage.isNullOrBlank()) {
-                stringResource(id = screenState.errorResId, screenState.errorMessage)
-            } else {
-                stringResource(id = screenState.errorResId)
-            }
-
             InformerState(
-                titleText = errorTitle,
+                titleText = stringResource(R.string.server_error),
                 subtitleText = stringResource(R.string.check_connection),
-                imageResId = R.drawable.ic_search_no_internet
+                imageResId = R.drawable.ic_search_no_internet,
+                buttonText = stringResource(R.string.refresh),
+                onButtonClick = onRetry
             )
         }
     }

@@ -28,7 +28,7 @@ class PlaylistsViewModel(
         tracksRepository.updateTrackFavoriteStatus(track, isFavorite)
     }
 
-    suspend fun addTrackToPlaylist(trackId: Long, playlistId: Long) {
-        tracksRepository.addTrackToPlaylist(trackId, playlistId)
+    suspend fun addTrackToPlaylist(track: Track, playlistId: Long) {
+        tracksRepository.addTrackToPlaylist(track, playlistId)
     }
 }

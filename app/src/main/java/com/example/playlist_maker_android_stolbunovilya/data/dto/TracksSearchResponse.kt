@@ -1,0 +1,6 @@
+package com.example.playlist_maker_android_stolbunovilya.data.dto
+
+class TracksSearchResponse(
+    val resultCount: Int = 0,
+    val results: List<TrackDto>? = null
+) : BaseResponse()

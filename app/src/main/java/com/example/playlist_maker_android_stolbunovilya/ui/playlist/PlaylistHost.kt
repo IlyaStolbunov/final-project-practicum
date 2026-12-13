@@ -4,8 +4,10 @@ import android.net.Uri
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavHostController
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.navArgument
 import com.google.gson.Gson
 import com.example.playlist_maker_android_stolbunovilya.ui.favorites.FavoritesScreen
 import com.example.playlist_maker_android_stolbunovilya.ui.main.MainScreen
@@ -13,6 +15,7 @@ import com.example.playlist_maker_android_stolbunovilya.ui.search.DetailsScreen
 import com.example.playlist_maker_android_stolbunovilya.ui.search.SearchScreen
 import com.example.playlist_maker_android_stolbunovilya.ui.setting.SettingsScreen
 import com.example.playlist_maker_android_stolbunovilya.ui.view_model.PlaylistsViewModel
+import com.example.playlist_maker_android_stolbunovilya.ui.view_model.PlaylistViewModel
 import com.example.playlist_maker_android_stolbunovilya.ui.view_model.SearchViewModel
 import com.example.playlist_maker_android_stolbunovilya.ui.view_model.TrackViewModel
 import org.koin.androidx.compose.koinViewModel
@@ -56,7 +59,9 @@ fun PlaylistHost(
             PlaylistsScreen(
                 viewModel = playlistsViewModel,
                 onAddClick = { navController.navigate("new_playlist") },
-                onPlaylistClick = { /* Позже */ },
+                navigateToPlaylist = { playlistId ->
+                    navController.navigate("playlist/$playlistId")
+                },
                 navigateBack = { navController.popBackStack() }
             )
         }
@@ -65,6 +70,26 @@ fun PlaylistHost(
             val playlistsViewModel: PlaylistsViewModel = koinViewModel()
             NewPlaylistScreen(
                 onSave = { name, desc -> playlistsViewModel.createNewPlaylist(name, desc) },
+                navigateBack = { navController.popBackStack() }
+            )
+        }
+
+        composable(
+            route = "playlist/{playlistId}",
+            arguments = listOf(
+                navArgument("playlistId") {
+                    type = NavType.LongType
+                }
+            )
+        ) { backStackEntry ->
+            val playlistId = backStackEntry.arguments?.getLong("playlistId") ?: 0L
+            val playlistViewModel: PlaylistViewModel = koinViewModel { parametersOf(playlistId) }
+            PlaylistScreen(
+                playlistViewModel = playlistViewModel,
+                navigateToTrack = { track ->
+                    val trackJson = Uri.encode(gson.toJson(track))
+                    navController.navigate("details/$trackJson")
+                },
                 navigateBack = { navController.popBackStack() }
             )
         }

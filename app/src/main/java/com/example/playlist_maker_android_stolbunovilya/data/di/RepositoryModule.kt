@@ -7,6 +7,7 @@ import com.example.playlist_maker_android_stolbunovilya.data.network.TrackReposi
 import com.example.playlist_maker_android_stolbunovilya.domain.api.PlaylistsRepository
 import com.example.playlist_maker_android_stolbunovilya.domain.api.SearchHistoryRepository
 import com.example.playlist_maker_android_stolbunovilya.domain.api.TrackRepository
+import com.example.playlist_maker_android_stolbunovilya.ui.view_model.PlaylistViewModel
 import com.example.playlist_maker_android_stolbunovilya.ui.view_model.PlaylistsViewModel
 import com.example.playlist_maker_android_stolbunovilya.ui.view_model.SearchViewModel
 import com.example.playlist_maker_android_stolbunovilya.ui.view_model.TrackViewModel
@@ -15,7 +16,7 @@ import org.koin.dsl.module
 
 val repositoryModule = module {
     single { DatabaseMock() } // Синглтон
-    factory<TrackRepository> { TrackRepositoryImpl(get()) }
+    factory<TrackRepository> { TrackRepositoryImpl(get(), get()) }
     factory<PlaylistsRepository> { PlaylistsRepositoryImpl(get()) }
     factory<SearchHistoryRepository> { SearchHistoryRepositoryImpl(get()) }
 }
@@ -23,5 +24,6 @@ val repositoryModule = module {
 val viewModelModule = module {
     viewModel { SearchViewModel(get(), get()) }
     viewModel { PlaylistsViewModel(get(), get()) }
+    viewModel { (playlistId: Long) -> PlaylistViewModel(get(), playlistId) }
     viewModel { (trackJson: String) -> TrackViewModel(trackJson, get(), get()) }
 }

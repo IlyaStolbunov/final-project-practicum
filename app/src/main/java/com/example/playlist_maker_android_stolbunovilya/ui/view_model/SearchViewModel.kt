@@ -1,32 +1,31 @@
 package com.example.playlist_maker_android_stolbunovilya.ui.view_model
 
-import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.playlist_maker_android_stolbunovilya.R
 import com.example.playlist_maker_android_stolbunovilya.domain.api.SearchHistoryRepository
 import com.example.playlist_maker_android_stolbunovilya.domain.api.TrackRepository
+import com.example.playlist_maker_android_stolbunovilya.domain.model.Resource
 import com.example.playlist_maker_android_stolbunovilya.domain.model.Track
-import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 
 sealed class SearchState {
     object Initial : SearchState()
     object Searching : SearchState()
     data class Success(val foundList: List<Track>) : SearchState()
-    data class Fail(
-        @StringRes val errorResId: Int,
-        val errorMessage: String? = null
-    ) : SearchState()
+    object Fail : SearchState()
 }
 
 class SearchViewModel(
     private val trackRepository: TrackRepository,
     private val historyRepository: SearchHistoryRepository
 ) : ViewModel() {
+
     private val _searchQuery = MutableStateFlow("")
     private val _searchScreenState = MutableStateFlow<SearchState>(SearchState.Initial)
     val searchScreenState = _searchScreenState.asStateFlow()
@@ -36,13 +35,13 @@ class SearchViewModel(
     init {
         viewModelScope.launch {
             _searchQuery
-                .debounce(1000) // Задержка ввода
+                .debounce(SEARCH_DEBOUNCE_DELAY)
                 .distinctUntilChanged()
                 .collect { query ->
-                    if (query.isNotEmpty()) {
-                        performSearch(query)
-                    } else {
+                    if (query.isBlank()) {
                         _searchScreenState.value = SearchState.Initial
+                    } else {
+                        performSearch(query)
                     }
                 }
         }
@@ -50,28 +49,48 @@ class SearchViewModel(
 
     fun updateQuery(query: String) {
         _searchQuery.value = query
+        if (query.isBlank()) {
+            searchJob?.cancel()
+            _searchScreenState.value = SearchState.Initial
+        }
+    }
+
+    fun retrySearch() {
+        val query = _searchQuery.value.trim()
+        if (query.isNotEmpty()) {
+            performSearch(query)
+        }
     }
 
     private fun performSearch(request: String) {
         searchJob?.cancel()
         searchJob = viewModelScope.launch {
-            try {
-                _searchScreenState.value = SearchState.Searching
-                historyRepository.addToHistory(request)
+            _searchScreenState.value = SearchState.Searching
 
-                val list = withContext(Dispatchers.IO) {
-                    trackRepository.searchTracks(expression = request)
-                }
-
-                _searchScreenState.value = SearchState.Success(foundList = list)
-
-            } catch (e: Exception) {
+            val result = try {
+                trackRepository.searchTracks(request)
+            } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                _searchScreenState.value = SearchState.Fail(R.string.search_error, e.message)
+                Resource.Error<List<Track>>(e.message)
+            }
+
+            when (result) {
+                is Resource.Success -> {
+                    historyRepository.addToHistory(request)
+                    _searchScreenState.value = SearchState.Success(result.data.orEmpty())
+                }
+
+                is Resource.Error -> {
+                    _searchScreenState.value = SearchState.Fail
+                }
             }
         }
     }
 
     suspend fun getHistoryList() = historyRepository.getHistory()
+
+    private companion object {
+        const val SEARCH_DEBOUNCE_DELAY = 1000L
+    }
 }

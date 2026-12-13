@@ -19,6 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -40,22 +41,27 @@ fun SearchScreen(
     var historyList by remember { mutableStateOf<List<String>>(emptyList()) }
     var isFocused by remember { mutableStateOf(false) }
     val focusManager = LocalFocusManager.current
-
-    // Отправляем текст во ViewModel
-    LaunchedEffect(text) {
-        searchViewModel.updateQuery(text)
-    }
+    val keyboardController = LocalSoftwareKeyboardController.current
 
     // Загружаем историю при старте
     LaunchedEffect(Unit) {
+        searchViewModel.updateQuery(text)
         historyList = searchViewModel.getHistoryList()
     }
 
-    // Обновляем историю и убираем фокус при успешном поиске
+    // Убираем клавиатуру после завершения поиска и обновляем историю при успехе
     LaunchedEffect(screenState) {
-        if (screenState is SearchState.Success) {
-            focusManager.clearFocus()
-            historyList = searchViewModel.getHistoryList()
+        when (screenState) {
+            is SearchState.Success -> {
+                focusManager.clearFocus()
+                historyList = searchViewModel.getHistoryList()
+            }
+
+            is SearchState.Fail -> {
+                focusManager.clearFocus()
+            }
+
+            else -> Unit
         }
     }
 
@@ -88,18 +94,28 @@ fun SearchScreen(
                     unfocusedContainerColor = Color(0xFFE6E8EB)
                 ),
                 value = text,
-                onValueChange = { text = it },
+                onValueChange = {
+                    text = it
+                    searchViewModel.updateQuery(it)
+                },
                 placeholder = { Text(stringResource(R.string.search), fontSize = 16.sp, color = Color.Gray) },
                 leadingIcon = {
                     Icon(Icons.Filled.Search, tint = Color.Gray, contentDescription = stringResource(R.string.search))
                 },
                 trailingIcon = {
                     if (text.isNotEmpty()) {
-                        Icon(
-                            modifier = Modifier.clickable { text = "" },
-                            imageVector = Icons.Filled.Clear,
-                            contentDescription = stringResource(R.string.clear_search)
-                        )
+                        IconButton(
+                            onClick = {
+                                text = ""
+                                searchViewModel.updateQuery("")
+                                keyboardController?.hide()
+                            }
+                        ) {
+                            Icon(
+                                imageVector = Icons.Filled.Clear,
+                                contentDescription = stringResource(R.string.clear_search)
+                            )
+                        }
                     }
                 },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text, imeAction = ImeAction.Search)
@@ -109,13 +125,20 @@ fun SearchScreen(
 
             // История поиска
             if (isFocused && text.isEmpty() && historyList.isNotEmpty()) {
-                HistoryRequests(historyList = historyList, onClick = { text = it })
+                HistoryRequests(
+                    historyList = historyList,
+                    onClick = {
+                        text = it
+                        searchViewModel.updateQuery(it)
+                    }
+                )
             }
 
             SearchResults(
                 screenState = screenState,
                 modifier = Modifier.padding(top = 16.dp),
-                onTrackClick = navigateToDetailScreen
+                onTrackClick = navigateToDetailScreen,
+                onRetry = searchViewModel::retrySearch
             )
         }
     }
