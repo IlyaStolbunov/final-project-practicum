@@ -49,6 +49,13 @@ fun SearchScreen(
         historyList = searchViewModel.getHistoryList()
     }
 
+    // Обновляем историю при фокусе на пустом поле
+    LaunchedEffect(isFocused, text) {
+        if (isFocused && text.isEmpty()) {
+            historyList = searchViewModel.getHistoryList()
+        }
+    }
+
     // Убираем клавиатуру после завершения поиска и обновляем историю при успехе
     LaunchedEffect(screenState) {
         when (screenState) {

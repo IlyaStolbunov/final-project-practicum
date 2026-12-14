@@ -1,9 +1,8 @@
 package com.example.playlist_maker_android_stolbunovilya.data.di
 
-import com.example.playlist_maker_android_stolbunovilya.data.DatabaseMock
-import com.example.playlist_maker_android_stolbunovilya.data.network.PlaylistsRepositoryImpl
-import com.example.playlist_maker_android_stolbunovilya.data.network.SearchHistoryRepositoryImpl
-import com.example.playlist_maker_android_stolbunovilya.data.network.TrackRepositoryImpl
+import com.example.playlist_maker_android_stolbunovilya.data.repository.PlaylistsRepositoryImpl
+import com.example.playlist_maker_android_stolbunovilya.data.repository.SearchHistoryRepositoryImpl
+import com.example.playlist_maker_android_stolbunovilya.data.repository.TrackRepositoryImpl
 import com.example.playlist_maker_android_stolbunovilya.domain.api.PlaylistsRepository
 import com.example.playlist_maker_android_stolbunovilya.domain.api.SearchHistoryRepository
 import com.example.playlist_maker_android_stolbunovilya.domain.api.TrackRepository
@@ -15,7 +14,6 @@ import org.koin.androidx.viewmodel.dsl.viewModel
 import org.koin.dsl.module
 
 val repositoryModule = module {
-    single { DatabaseMock() } // Синглтон
     factory<TrackRepository> { TrackRepositoryImpl(get(), get()) }
     factory<PlaylistsRepository> { PlaylistsRepositoryImpl(get()) }
     factory<SearchHistoryRepository> { SearchHistoryRepositoryImpl(get()) }

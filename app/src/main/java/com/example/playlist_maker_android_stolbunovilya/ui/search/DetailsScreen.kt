@@ -83,7 +83,7 @@ fun DetailsScreen(
                 )
                 if (track.image.isNotBlank()) {
                     AsyncImage(
-                        model = track.image,
+                        model = track.image.replace(ARTWORK_SIZE_REGEX, "1000x1000bb"),
                         contentDescription = "Обложка",
                         contentScale = ContentScale.Crop,
                         modifier = Modifier.fillMaxSize()
@@ -222,3 +222,5 @@ fun DetailsScreen(
         }
     }
 }
+
+private val ARTWORK_SIZE_REGEX = Regex("\\d+x\\d+bb")
