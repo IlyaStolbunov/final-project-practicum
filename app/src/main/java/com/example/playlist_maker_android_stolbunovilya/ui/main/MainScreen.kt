@@ -17,8 +17,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.playlist_maker_android_stolbunovilya.R
 
 @Composable
 fun MainScreen(
@@ -33,7 +35,7 @@ fun MainScreen(
             .background(Color(0xFF3772E7))
     ) {
         Text(
-            text = "Playlist Maker",
+            text = stringResource(R.string.app_name),
             color = Color.White,
             fontSize = 22.sp,
             modifier = Modifier.padding(start = 16.dp, top = 16.dp, bottom = 16.dp)
@@ -52,10 +54,10 @@ fun MainScreen(
                     .fillMaxSize()
                     .padding(top = 8.dp)
             ) {
-                MenuItem(icon = Icons.Default.Search, title = "Поиск", onClick = onSearchClick)
-                MenuItem(icon = Icons.AutoMirrored.Filled.QueueMusic, title = "Плейлисты", onClick = onPlaylistsClick)
-                MenuItem(icon = Icons.Default.FavoriteBorder, title = "Избранное", onClick = onFavoritesClick)
-                MenuItem(icon = Icons.Default.Settings, title = "Настройки", onClick = onSettingsClick)
+                MenuItem(icon = Icons.Default.Search, title = stringResource(R.string.search), onClick = onSearchClick)
+                MenuItem(icon = Icons.AutoMirrored.Filled.QueueMusic, title = stringResource(R.string.playlists), onClick = onPlaylistsClick)
+                MenuItem(icon = Icons.Default.FavoriteBorder, title = stringResource(R.string.favorites), onClick = onFavoritesClick)
+                MenuItem(icon = Icons.Default.Settings, title = stringResource(R.string.settings), onClick = onSettingsClick)
             }
         }
     }

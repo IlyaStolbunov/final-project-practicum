@@ -1,15 +1,16 @@
 package com.example.playlist_maker_android_stolbunovilya.ui.setting
 
+import android.content.ActivityNotFoundException
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -20,6 +21,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.playlist_maker_android_stolbunovilya.R
+import com.example.playlist_maker_android_stolbunovilya.ui.common.PlaylistTopBar
 
 @Composable
 fun SettingsScreen(onBackClick: () -> Unit) {
@@ -30,35 +32,18 @@ fun SettingsScreen(onBackClick: () -> Unit) {
     val emailSubject = stringResource(id = R.string.email_subject)
     val emailBody = stringResource(id = R.string.email_body)
     val offerUrl = stringResource(id = R.string.practicum_offer_url)
-    val shareText = stringResource(id = R.string.share_app) + "\n" + offerUrl
+    val shareAppTitle = stringResource(id = R.string.share_app)
+    val shareText = shareAppTitle + "\n" + offerUrl
 
     Column(
         modifier = Modifier
             .fillMaxSize()
             .background(Color.White)
     ) {
-        // Верхняя панель с кнопкой назад
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(start = 4.dp, top = 16.dp, bottom = 16.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            IconButton(onClick = onBackClick) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = "Назад",
-                    tint = Color(0xFF1A1B22),
-                    modifier = Modifier.size(24.dp)
-                )
-            }
-            Spacer(modifier = Modifier.width(16.dp))
-            Text(
-                text = stringResource(id = R.string.settings),
-                color = Color(0xFF1A1B22),
-                fontSize = 22.sp
-            )
-        }
+        PlaylistTopBar(
+            title = stringResource(id = R.string.settings),
+            onBack = onBackClick
+        )
 
         // Кнопка "Поделиться приложением"
         SettingsMenuItem(
@@ -68,7 +53,7 @@ fun SettingsScreen(onBackClick: () -> Unit) {
                     type = "text/plain"
                     putExtra(Intent.EXTRA_TEXT, shareText)
                 }
-                context.startActivity(Intent.createChooser(shareIntent, "Поделиться приложением"))
+                startIntent(context, shareIntent, shareAppTitle)
             }
         )
 
@@ -82,7 +67,7 @@ fun SettingsScreen(onBackClick: () -> Unit) {
                     putExtra(Intent.EXTRA_SUBJECT, emailSubject)
                     putExtra(Intent.EXTRA_TEXT, emailBody)
                 }
-                context.startActivity(emailIntent)
+                startIntent(context, emailIntent)
             }
         )
 
@@ -91,9 +76,19 @@ fun SettingsScreen(onBackClick: () -> Unit) {
             title = stringResource(id = R.string.user_agreement),
             onClick = {
                 val browserIntent = Intent(Intent.ACTION_VIEW, Uri.parse(offerUrl))
-                context.startActivity(browserIntent)
+                startIntent(context, browserIntent)
             }
         )
+    }
+}
+
+private fun startIntent(context: Context, intent: Intent, chooserTitle: String? = null) {
+    try {
+        context.startActivity(
+            if (chooserTitle != null) Intent.createChooser(intent, chooserTitle) else intent
+        )
+    } catch (e: ActivityNotFoundException) {
+        Toast.makeText(context, R.string.no_app_for_action, Toast.LENGTH_SHORT).show()
     }
 }
 

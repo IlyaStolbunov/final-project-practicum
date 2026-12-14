@@ -8,10 +8,9 @@ import com.example.playlist_maker_android_stolbunovilya.domain.model.Resource
 import com.example.playlist_maker_android_stolbunovilya.domain.model.Track
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.debounce
-import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 
 sealed class SearchState {
@@ -26,41 +25,37 @@ class SearchViewModel(
     private val historyRepository: SearchHistoryRepository
 ) : ViewModel() {
 
-    private val _searchQuery = MutableStateFlow("")
+    private var currentQuery = ""
     private val _searchScreenState = MutableStateFlow<SearchState>(SearchState.Initial)
     val searchScreenState = _searchScreenState.asStateFlow()
 
     private var searchJob: Job? = null
-
-    init {
-        viewModelScope.launch {
-            _searchQuery
-                .debounce(SEARCH_DEBOUNCE_DELAY)
-                .distinctUntilChanged()
-                .collect { query ->
-                    if (query.isBlank()) {
-                        _searchScreenState.value = SearchState.Initial
-                    } else {
-                        performSearch(query)
-                    }
-                }
-        }
-    }
+    private var debounceJob: Job? = null
 
     fun updateQuery(query: String) {
-        _searchQuery.value = query
+        currentQuery = query
+        debounceJob?.cancel()
         if (query.isBlank()) {
             searchJob?.cancel()
             _searchScreenState.value = SearchState.Initial
+            return
+        }
+
+        debounceJob = viewModelScope.launch {
+            delay(SEARCH_DEBOUNCE_DELAY)
+            performSearch(query.trim())
         }
     }
 
-    fun retrySearch() {
-        val query = _searchQuery.value.trim()
-        if (query.isNotEmpty()) {
-            performSearch(query)
+    fun searchNow() {
+        debounceJob?.cancel()
+        val request = currentQuery.trim()
+        if (request.isNotEmpty()) {
+            performSearch(request)
         }
     }
+
+    fun retrySearch() = searchNow()
 
     private fun performSearch(request: String) {
         searchJob?.cancel()

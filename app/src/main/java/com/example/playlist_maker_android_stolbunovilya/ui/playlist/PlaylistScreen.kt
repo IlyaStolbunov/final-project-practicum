@@ -1,25 +1,23 @@
 package com.example.playlist_maker_android_stolbunovilya.ui.playlist
 
+import android.net.Uri
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -32,7 +30,6 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -40,6 +37,9 @@ import coil.compose.AsyncImage
 import com.example.playlist_maker_android_stolbunovilya.R
 import com.example.playlist_maker_android_stolbunovilya.domain.model.Playlist
 import com.example.playlist_maker_android_stolbunovilya.domain.model.Track
+import com.example.playlist_maker_android_stolbunovilya.ui.common.PlaylistTopBar
+import com.example.playlist_maker_android_stolbunovilya.ui.common.formatMinutesCount
+import com.example.playlist_maker_android_stolbunovilya.ui.common.formatTracksCount
 import com.example.playlist_maker_android_stolbunovilya.ui.search.TrackListItem
 import com.example.playlist_maker_android_stolbunovilya.ui.view_model.PlaylistViewModel
 
@@ -57,26 +57,7 @@ fun PlaylistScreen(
             .fillMaxSize()
             .background(Color.White)
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(start = 4.dp, top = 16.dp, bottom = 16.dp, end = 16.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            IconButton(onClick = navigateBack) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = stringResource(R.string.back),
-                    tint = Color(0xFF1A1B22)
-                )
-            }
-            Spacer(modifier = Modifier.width(16.dp))
-            Text(
-                text = stringResource(R.string.playlists),
-                color = Color(0xFF1A1B22),
-                fontSize = 22.sp
-            )
-        }
+        PlaylistTopBar(onBack = navigateBack)
 
         val currentPlaylist = playlist
         if (currentPlaylist == null) {
@@ -84,12 +65,15 @@ fun PlaylistScreen(
                 modifier = Modifier.fillMaxSize(),
                 contentAlignment = Alignment.Center
             ) {
-                CircularProgressIndicator()
+                CircularProgressIndicator(color = Color(0xFF3772E7))
             }
         } else {
             PlaylistContent(
                 playlist = currentPlaylist,
-                navigateToTrack = navigateToTrack
+                navigateToTrack = navigateToTrack,
+                onTrackLongClick = { track ->
+                    playlistViewModel.removeTrackFromPlaylist(track)
+                }
             )
         }
     }
@@ -98,35 +82,23 @@ fun PlaylistScreen(
 @Composable
 private fun PlaylistContent(
     playlist: Playlist,
-    navigateToTrack: (Track) -> Unit
+    navigateToTrack: (Track) -> Unit,
+    onTrackLongClick: (Track) -> Unit
 ) {
-    LazyColumn(modifier = Modifier.fillMaxSize()) {
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
         item {
             PlaylistHeader(playlist = playlist)
         }
-        itemsIndexed(playlist.tracks) { index, track ->
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.Start
-            ) {
-                Text(
-                    text = "${index + 1}",
-                    modifier = Modifier.width(32.dp),
-                    color = Color(0xFF1A1B22),
-                    fontSize = 16.sp
-                )
-                TrackListItem(
-                    track = track,
-                    onClick = { navigateToTrack(track) },
-                    modifier = Modifier.weight(1f)
-                )
-            }
-        }
-        item {
-            Spacer(modifier = Modifier.height(16.dp))
+        items(playlist.tracks) { track ->
+            TrackListItem(
+                track = track,
+                onLongClick = { onTrackLongClick(track) },
+                onClick = { navigateToTrack(track) },
+                modifier = Modifier.padding(horizontal = 16.dp)
+            )
         }
     }
 }
@@ -136,54 +108,73 @@ private fun PlaylistHeader(playlist: Playlist) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
+            .padding(horizontal = 24.dp)
     ) {
-        Spacer(modifier = Modifier.height(8.dp))
         Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .aspectRatio(1f)
-                .clip(RoundedCornerShape(8.dp))
-                .background(Color(0xFFF5F5F5)),
+                .clip(RoundedCornerShape(8.dp)),
             contentAlignment = Alignment.Center
         ) {
-            Icon(
-                painter = painterResource(id = R.drawable.ic_music),
-                contentDescription = null,
-                modifier = Modifier.fillMaxSize(0.4f),
-                tint = Color.LightGray
+            Image(
+                painter = painterResource(id = R.drawable.ic_add_photo),
+                contentDescription = stringResource(R.string.playlist_cover),
+                modifier = Modifier
+                    .size(80.dp)
+                    .offset(y = 24.dp)
             )
-            if (!playlist.coverImageUri.isNullOrBlank()) {
+            val coverImageUri = playlist.coverImageUri
+            if (!coverImageUri.isNullOrBlank()) {
                 AsyncImage(
-                    model = playlist.coverImageUri,
-                    contentDescription = null,
+                    model = Uri.parse(coverImageUri),
+                    contentDescription = stringResource(R.string.playlist_cover),
                     contentScale = ContentScale.Crop,
                     modifier = Modifier.fillMaxSize()
                 )
             }
         }
-        Spacer(modifier = Modifier.height(24.dp))
+
+        Spacer(modifier = Modifier.height(16.dp))
+
         Text(
             text = playlist.name,
             color = Color(0xFF1A1B22),
             fontSize = 24.sp,
             fontWeight = FontWeight.Bold,
-            textAlign = TextAlign.Center,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis
         )
+
+        Spacer(modifier = Modifier.height(8.dp))
+
         if (playlist.description.isNotBlank()) {
-            Spacer(modifier = Modifier.height(8.dp))
             Text(
                 text = playlist.description,
-                color = Color.Gray,
-                fontSize = 16.sp,
-                textAlign = TextAlign.Center,
-                maxLines = 3,
-                overflow = TextOverflow.Ellipsis
+                color = Color(0xFF1A1B22),
+                fontSize = 18.sp
             )
+            Spacer(modifier = Modifier.height(4.dp))
         }
-        Spacer(modifier = Modifier.height(24.dp))
+
+        val minutes = playlist.totalDurationMinutes()
+        val tracksCount = playlist.tracks.size
+        Text(
+            text = formatMinutesCount(minutes) + " • " + formatTracksCount(tracksCount),
+            color = Color(0xFF1A1B22),
+            fontSize = 18.sp
+        )
+    }
+}
+
+private fun Playlist.totalDurationMinutes(): Int =
+    tracks.sumOf { parseTrackTimeSeconds(it.trackTime) } / 60
+
+private fun parseTrackTimeSeconds(time: String): Int {
+    val parts = time.split(":")
+    return when (parts.size) {
+        2 -> (parts[0].toIntOrNull() ?: 0) * 60 + (parts[1].toIntOrNull() ?: 0)
+        1 -> parts[0].toIntOrNull() ?: 0
+        else -> 0
     }
 }

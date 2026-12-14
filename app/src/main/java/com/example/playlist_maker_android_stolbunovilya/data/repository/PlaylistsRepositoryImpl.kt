@@ -22,11 +22,16 @@ class PlaylistsRepositoryImpl(
     override fun getPlaylist(playlistId: Long): Flow<Playlist?> =
         playlistDao.getPlaylist(playlistId).map { it?.toPlaylist() }
 
-    override suspend fun addNewPlaylist(name: String, description: String) {
+    override suspend fun addNewPlaylist(
+        name: String,
+        description: String,
+        coverImageUri: String?
+    ) {
         playlistDao.insertPlaylist(
             PlaylistEntity(
                 name = name,
-                description = description
+                description = description,
+                coverImageUri = coverImageUri
             )
         )
     }
