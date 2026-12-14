@@ -10,6 +10,7 @@ import com.example.playlist_maker_android_stolbunovilya.domain.model.Playlist
 import com.example.playlist_maker_android_stolbunovilya.domain.model.Track
 import com.google.gson.Gson
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch
 import androidx.compose.runtime.getValue
 
@@ -23,6 +24,17 @@ class TrackViewModel(
         private set
 
     val playlists: Flow<List<Playlist>> = playlistsRepository.getAllPlaylists()
+
+    init {
+        viewModelScope.launch {
+            tracksRepository.getTrackByNameAndArtist(track)
+                .collect { savedTrack ->
+                    if (savedTrack != null && savedTrack.favorite != track.favorite) {
+                        track = track.copy(favorite = savedTrack.favorite)
+                    }
+                }
+        }
+    }
 
     fun toggleFavorite() {
         viewModelScope.launch {

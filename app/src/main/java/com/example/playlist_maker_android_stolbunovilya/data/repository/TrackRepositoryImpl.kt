@@ -1,21 +1,29 @@
-package com.example.playlist_maker_android_stolbunovilya.data.network
+package com.example.playlist_maker_android_stolbunovilya.data.repository
 
-import com.example.playlist_maker_android_stolbunovilya.data.DatabaseMock
 import com.example.playlist_maker_android_stolbunovilya.data.NetworkClient
+import com.example.playlist_maker_android_stolbunovilya.data.database.AppDatabase
+import com.example.playlist_maker_android_stolbunovilya.data.database.entity.PlaylistTrackEntity
+import com.example.playlist_maker_android_stolbunovilya.data.database.mapper.toEntity
+import com.example.playlist_maker_android_stolbunovilya.data.database.mapper.toTrack
 import com.example.playlist_maker_android_stolbunovilya.data.dto.TrackDto
 import com.example.playlist_maker_android_stolbunovilya.data.dto.TracksSearchRequest
 import com.example.playlist_maker_android_stolbunovilya.data.dto.TracksSearchResponse
 import com.example.playlist_maker_android_stolbunovilya.domain.api.TrackRepository
 import com.example.playlist_maker_android_stolbunovilya.domain.model.Resource
 import com.example.playlist_maker_android_stolbunovilya.domain.model.Track
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 import java.text.SimpleDateFormat
 import java.util.Locale
 import java.util.TimeZone
 
 class TrackRepositoryImpl(
     private val networkClient: NetworkClient,
-    private val database: DatabaseMock
+    database: AppDatabase
 ) : TrackRepository {
+
+    private val tracksDao = database.tracksDao()
+    private val playlistTracksDao = database.playlistTracksDao()
 
     override suspend fun searchTracks(expression: String): Resource<List<Track>> {
         val response = networkClient.doRequest(TracksSearchRequest(expression))
@@ -27,16 +35,31 @@ class TrackRepositoryImpl(
         return Resource.Success(response.results.orEmpty().map { it.toDomain() })
     }
 
-    override fun getFavoriteTracks() = database.getFavoriteTracks()
+    override fun getTrackByNameAndArtist(track: Track): Flow<Track?> =
+        tracksDao.getTrackByNameAndArtist(track.trackName, track.artistName)
+            .map { it?.toTrack() }
+
+    override fun getFavoriteTracks(): Flow<List<Track>> =
+        tracksDao.getFavoriteTracks().map { tracks ->
+            tracks.map { it.toTrack() }
+        }
 
     override suspend fun updateTrackFavoriteStatus(track: Track, isFavorite: Boolean) {
-        database.saveTrack(track.copy(favorite = isFavorite))
-        database.updateFavoriteStatus(track.id, isFavorite)
+        tracksDao.insertTrack(track.copy(favorite = isFavorite).toEntity())
     }
 
     override suspend fun addTrackToPlaylist(track: Track, playlistId: Long) {
-        database.saveTrack(track)
-        database.addTrackToPlaylist(track.id, playlistId)
+        tracksDao.insertTrackIfAbsent(track.toEntity())
+        playlistTracksDao.insertTrackToPlaylist(
+            PlaylistTrackEntity(
+                playlistId = playlistId,
+                trackId = track.id
+            )
+        )
+    }
+
+    override suspend fun removeTrackFromPlaylist(trackId: Long, playlistId: Long) {
+        playlistTracksDao.removeTrackFromPlaylist(playlistId, trackId)
     }
 }
 
