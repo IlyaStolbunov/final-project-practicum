@@ -17,7 +17,8 @@ class SearchHistoryPreferences(
     )
 ) {
     fun addEntry(word: String) {
-        if (word.isBlank()) {
+        val entry = word.trim()
+        if (entry.isEmpty()) {
             return
         }
 
@@ -29,8 +30,8 @@ class SearchHistoryPreferences(
                     .filter { it.isNotEmpty() }
                     .toMutableList()
 
-                history.remove(word)
-                history.add(0, word)
+                history.remove(entry)
+                history.add(0, entry)
 
                 preferences[historyKey] = history
                     .take(MAX_ENTRIES)
@@ -47,7 +48,9 @@ class SearchHistoryPreferences(
 
         return historyString
             .split(SEPARATOR)
+            .map { it.trim() }
             .filter { it.isNotEmpty() }
+            .distinct()
     }
 
     private companion object {

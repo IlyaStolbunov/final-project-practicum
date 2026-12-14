@@ -1,7 +1,8 @@
 package com.example.playlist_maker_android_stolbunovilya.ui.search
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -32,16 +33,21 @@ import coil.compose.AsyncImage
 import com.example.playlist_maker_android_stolbunovilya.R
 import com.example.playlist_maker_android_stolbunovilya.domain.model.Track
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun TrackListItem(
     track: Track,
     onClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onLongClick: (() -> Unit)? = null
 ) {
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick),
+            .combinedClickable(
+                onClick = onClick,
+                onLongClick = onLongClick
+            ),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Start
     ) {
@@ -82,7 +88,7 @@ fun TrackListItem(
                 Text(
                     text = track.artistName,
                     fontSize = 11.sp,
-                    color = Color.Gray,
+                    color = Color(0xFFAEAFB4),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -91,14 +97,14 @@ fun TrackListItem(
                         Text(
                             text = "•",
                             fontSize = 16.sp,
-                            color = Color.Gray,
+                            color = Color(0xFFAEAFB4),
                             modifier = Modifier.padding(horizontal = 4.dp)
                         )
                     }
                     Text(
                         text = track.trackTime,
                         fontSize = 11.sp,
-                        color = Color.Gray,
+                        color = Color(0xFFAEAFB4),
                         maxLines = 1
                     )
                 }
@@ -111,7 +117,7 @@ fun TrackListItem(
                 .padding(4.dp),
             imageVector = Icons.AutoMirrored.Filled.ArrowForwardIos,
             contentDescription = stringResource(R.string.arrow_forward),
-            tint = Color.Gray
+            tint = Color(0xFFAEAFB4)
         )
     }
 }

@@ -15,9 +15,11 @@ import com.example.playlist_maker_android_stolbunovilya.ui.search.DetailsScreen
 import com.example.playlist_maker_android_stolbunovilya.ui.search.SearchScreen
 import com.example.playlist_maker_android_stolbunovilya.ui.setting.SettingsScreen
 import com.example.playlist_maker_android_stolbunovilya.ui.view_model.PlaylistsViewModel
+import com.example.playlist_maker_android_stolbunovilya.ui.view_model.FavoritesViewModel
 import com.example.playlist_maker_android_stolbunovilya.ui.view_model.PlaylistViewModel
 import com.example.playlist_maker_android_stolbunovilya.ui.view_model.SearchViewModel
 import com.example.playlist_maker_android_stolbunovilya.ui.view_model.TrackViewModel
+import com.example.playlist_maker_android_stolbunovilya.ui.view_model.NewPlaylistViewModel
 import org.koin.androidx.compose.koinViewModel
 import org.koin.core.parameter.parametersOf
 
@@ -67,9 +69,9 @@ fun PlaylistHost(
         }
 
         composable(route = "new_playlist") {
-            val playlistsViewModel: PlaylistsViewModel = koinViewModel()
+            val newPlaylistViewModel: NewPlaylistViewModel = koinViewModel()
             NewPlaylistScreen(
-                onSave = { name, desc -> playlistsViewModel.createNewPlaylist(name, desc) },
+                viewModel = newPlaylistViewModel,
                 navigateBack = { navController.popBackStack() }
             )
         }
@@ -101,7 +103,15 @@ fun PlaylistHost(
         }
 
         composable(route = "favorites") {
-            FavoritesScreen(navigateBack = { navController.popBackStack() })
+            val favoritesViewModel: FavoritesViewModel = koinViewModel()
+            FavoritesScreen(
+                viewModel = favoritesViewModel,
+                navigateToTrack = { track ->
+                    val trackJson = Uri.encode(gson.toJson(track))
+                    navController.navigate("details/$trackJson")
+                },
+                navigateBack = { navController.popBackStack() }
+            )
         }
 
         composable(route = "setting") {

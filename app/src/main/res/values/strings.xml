@@ -7,7 +7,6 @@
 
     <!-- Экран поиска -->
     <string name="nothing_found">Ничего не нашлось</string>
-    <string name="search_error">Ошибка при поиске: %1$s</string>
     <string name="server_error">На сервере произошла ошибка</string>
     <string name="refresh">Обновить</string>
     <string name="check_connection">Проверьте подключение к интернету</string>
@@ -24,13 +23,22 @@
     <string name="email_subject">Сообщение разработчикам и разработчицам приложения Playlist Maker</string>
     <string name="email_body">Спасибо разработчикам и разработчицам за крутое приложение!</string>
     <string name="practicum_offer_url">https://yandex.ru/legal/practicum_offer/ru/</string>
+    <string name="no_app_for_action">Не найдено приложение для выполнения действия</string>
 
     <string name="playlists">Плейлисты</string>
     <string name="favorites">Избранное</string>
+    <string name="favorites_empty">Ваша медиатека пуста</string>
+    <string name="new_playlist">Новый плейлист</string>
+    <string name="playlist_cover">Обложка плейлиста</string>
+    <string name="select_image">Выбрать изображение</string>
+    <string name="permission_required">Для выбора обложки необходимо разрешение на доступ к файлам</string>
     <string name="create_playlist">Создать плейлист</string>
-    <string name="playlist_name">Название</string>
+    <string name="create">Создать</string>
+    <string name="playlist_name">Название*</string>
     <string name="playlist_description">Описание</string>
-    <string name="save">Сохранить</string>
+    <string name="playlists_empty">У вас пока нет плейлистов</string>
     <string name="add_to_favorites">В избранное</string>
     <string name="add_to_playlist">В плейлист</string>
+    <string name="add_to_playlist_title">Добавить в плейлист</string>
+    <string name="duration">Длительность</string>
 </resources>

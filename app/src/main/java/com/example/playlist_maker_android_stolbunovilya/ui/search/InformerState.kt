@@ -24,11 +24,11 @@ import androidx.compose.ui.unit.sp
 @Composable
 fun InformerState(
     titleText: String,
+    modifier: Modifier = Modifier,
     subtitleText: String? = null,
     imageResId: Int? = null,
     buttonText: String? = null,
-    onButtonClick: (() -> Unit)? = null,
-    modifier: Modifier = Modifier
+    onButtonClick: (() -> Unit)? = null
 ) {
     Column(
         modifier = modifier

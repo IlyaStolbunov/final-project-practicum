@@ -8,6 +8,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import com.example.playlist_maker_android_stolbunovilya.domain.model.Track
 import com.example.playlist_maker_android_stolbunovilya.ui.view_model.SearchState
@@ -30,7 +31,7 @@ fun SearchResults(
                 modifier = modifier.fillMaxSize(),
                 contentAlignment = Alignment.Center
             ) {
-                CircularProgressIndicator()
+                CircularProgressIndicator(color = Color(0xFF3772E7))
             }
         }
 

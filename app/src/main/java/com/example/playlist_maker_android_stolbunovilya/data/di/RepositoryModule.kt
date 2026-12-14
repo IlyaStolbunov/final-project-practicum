@@ -8,6 +8,8 @@ import com.example.playlist_maker_android_stolbunovilya.domain.api.SearchHistory
 import com.example.playlist_maker_android_stolbunovilya.domain.api.TrackRepository
 import com.example.playlist_maker_android_stolbunovilya.ui.view_model.PlaylistViewModel
 import com.example.playlist_maker_android_stolbunovilya.ui.view_model.PlaylistsViewModel
+import com.example.playlist_maker_android_stolbunovilya.ui.view_model.FavoritesViewModel
+import com.example.playlist_maker_android_stolbunovilya.ui.view_model.NewPlaylistViewModel
 import com.example.playlist_maker_android_stolbunovilya.ui.view_model.SearchViewModel
 import com.example.playlist_maker_android_stolbunovilya.ui.view_model.TrackViewModel
 import org.koin.androidx.viewmodel.dsl.viewModel
@@ -21,7 +23,9 @@ val repositoryModule = module {
 
 val viewModelModule = module {
     viewModel { SearchViewModel(get(), get()) }
-    viewModel { PlaylistsViewModel(get(), get()) }
-    viewModel { (playlistId: Long) -> PlaylistViewModel(get(), playlistId) }
+    viewModel { PlaylistsViewModel(get()) }
+    viewModel { FavoritesViewModel(get()) }
+    viewModel { NewPlaylistViewModel(get()) }
+    viewModel { (playlistId: Long) -> PlaylistViewModel(get(), get(), playlistId) }
     viewModel { (trackJson: String) -> TrackViewModel(trackJson, get(), get()) }
 }

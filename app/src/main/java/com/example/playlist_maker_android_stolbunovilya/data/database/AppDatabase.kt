@@ -15,7 +15,7 @@ import com.example.playlist_maker_android_stolbunovilya.data.database.entity.Tra
         PlaylistEntity::class,
         PlaylistTrackEntity::class
     ],
-    version = 1,
+    version = 2,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
